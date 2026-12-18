@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>NORUG Interpreter</title><link rel="stylesheet" href="/style.css"><script defer src="/continuous.js"></script><script defer src="/app.js"></script></head>
+<body><main>
+<header><div class="brand"><span class="mark" aria-hidden="true">↔</span><div><h1>NORUG Interpreter</h1><p>Motor de voz local · alpha 0.1.0 · v7</p></div></div><span class="local"><i></i> Loopback</span></header>
+<section class="panel access"><label for="token">Token de sesión</label><div class="inline"><input id="token" type="password" placeholder="Token mostrado en Termux" autocomplete="off" spellcheck="false"><button id="connect" class="secondary">Conectar</button></div><p id="connection" role="status">Conecta con el servicio local.</p></section>
+<section class="panel languages" aria-label="Idiomas">
+<div><label for="source">Habla en</label><select id="source"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option><option value="pt">Português</option><option value="it">Italiano</option><option value="de">Deutsch</option></select></div>
+<button id="swap" class="swap" aria-label="Intercambiar idiomas" title="Intercambiar idiomas">⇄</button>
+<div><label for="target">Traduce a</label><select id="target"><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="it">Italiano</option><option value="de">Deutsch</option></select></div>
+</section>
+<section class="panel processing" aria-label="Configuración del reconocimiento">
+<label for="profile">Modo de reconocimiento</label>
+<select id="profile"><option value="precision">Precisión</option><option value="balanced">Equilibrado</option><option value="fast">Rápido</option></select>
+<p id="profileHint" class="modeHint">Contexto completo. Prioriza la fidelidad.</p>
+<label class="trimOption" for="trimEdges"><input type="checkbox" id="trimEdges"> Recortar silencios de los extremos</label>
+<p class="modeHint">Experimental · conserva las pausas internas y el audio original.</p>
+<label class="trimOption" for="neuralVad"><input type="checkbox" id="neuralVad" disabled> VAD neuronal local (Silero)</label>
+<p id="vadHint" class="modeHint">Configura el modelo Silero local para activarlo.</p>
+</section>
+<section class="panel continuous" aria-label="Conversación continua">
+<div class="section-head"><h2>Conversación continua</h2><button id="clearContinuous" class="ghost" disabled>Limpiar</button></div>
+<div class="continuousOptions"><div><label for="sensitivity">Sensibilidad de voz</label><select id="sensitivity"><option value="normal">Normal</option><option value="high">Alta (voz suave)</option><option value="low">Baja (ruido)</option></select></div><label class="trimOption" for="autoVoice"><input id="autoVoice" type="checkbox" disabled> Leer segmentos</label></div>
+<div><label for="pauseMs">Pausa para cerrar una frase</label><select id="pauseMs"><option value="1500" selected>Natural · 1,5 s</option><option value="700">Rápida · 0,7 s</option><option value="2200">Pausada · 2,2 s</option></select></div>
+<div><label for="qualityMode">Control de reconocimiento</label><select id="qualityMode"><option value="guarded" selected>Protegido (revisar dudas)</option><option value="review">Revisión manual (sin traducir)</option><option value="off">Sin control de confianza</option></select></div>
+<label class="trimOption" for="keepDiagnostic"><input id="keepDiagnostic" type="checkbox"> Conservar los últimos 5 audios para diagnóstico (solo en esta pestaña)</label>
+<p class="modeHint">En modo protegido, guarda silencio durante el primer segundo. Las puntuaciones de Whisper no garantizan exactitud. La captura usa los mismos filtros de micrófono que el modo manual.</p>
+<p class="modeHint">Texto: sigue capturando mientras traduce. Voz: pausa el micrófono durante el procesamiento y la lectura.</p>
+<div class="continuousActions"><button id="startContinuous" class="primary" disabled>▶ Iniciar conversación</button><button id="stopContinuous" class="secondary" disabled>Detener captura</button><button id="cancelContinuous" class="ghost" disabled>Cancelar cola</button></div>
+<p id="continuousStatus" role="status" class="continuousStatus">Listo. Los segmentos se procesan solo tras iniciar.</p>
+<div id="continuousResults" class="continuousResults" aria-live="polite" hidden></div>
+</section>
+<section class="panel voice">
+<div class="recorder"><button id="record" class="mic" aria-label="Grabar voz" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg></button><strong id="recordLabel">Pulsa para grabar</strong><span>Hasta 12 segundos por turno</span><span id="timer" class="timer">00:00</span></div>
+<div class="file"><label for="micMode">Captura de micrófono</label><select id="micMode"><option value="normal">Normal</option><option value="raw">Sin filtros (prueba)</option></select><label for="file">O selecciona un archivo</label><input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.webm,.ogg,.flac,.aac"><small>Máx. 24 MB · 120 segundos</small></div>
+</section>
+<section class="panel clip" id="clipPanel" hidden><div class="section-head"><h2>Audio original</h2><button id="discardClip" class="ghost">Descartar</button></div><p id="clipInfo" class="muted"></p><audio id="clipAudio" controls preload="metadata"></audio><p class="clipHint">Escucha el audio antes de enviarlo al reconocedor local.</p><div class="clipActions"><button id="transcribeClip" class="secondary" disabled>Solo transcribir</button><button id="processClip" class="primary" disabled>Transcribir y traducir</button></div><button id="downloadClip" class="ghost">Guardar audio para prueba</button></section>
+<section class="panel"><div class="section-head"><label for="original">Texto original</label><button id="clear" class="ghost">Limpiar</button></div><textarea id="original" rows="4" maxlength="4000" placeholder="Escribe o graba una frase…"></textarea><button id="translate" class="primary" disabled>Traducir texto</button></section>
+<section class="panel result"><div class="section-head"><h2>Traducción</h2><span id="latency" class="muted"></span></div><div id="breakdown" class="breakdown" hidden></div><p id="result" aria-live="polite">La traducción aparecerá aquí.</p><div class="inline actions"><button id="speak" class="secondary" disabled>▶ Escuchar</button><button id="copy" class="ghost" disabled>Copiar</button><button id="reply" class="ghost" disabled>Responder ⇄</button></div><audio id="audio" controls hidden></audio></section>
+<div id="status" role="status" aria-live="polite" class="status">Listo para conectar.</div>
+<footer>Sin servicios externos para la inferencia. La vista previa se conserva solo en esta pestaña hasta descartarla o cerrarla, salvo que decidas guardar el audio. Comprueba en modo avión cualquier voz Android.</footer>
+</main></body></html>

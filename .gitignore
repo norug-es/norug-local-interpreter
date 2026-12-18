@@ -1,0 +1,42 @@
+# Secrets / local settings
+.env
+.env.*
+!.env.example
+.llama-key
+*.key
+*token*.json
+*.pem
+*.p12
+# Local model weights, captures and runtime state
+*.gguf
+*.bin
+*.onnx
+*.safetensors
+*.pt
+*.wav
+*.webm
+*.opus
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.part
+*.sock
+*.log
+models/
+engines/
+captures/
+recordings/
+private/
+evidence/
+# generated archives / cache
+*.zip
+*.zip.sha256
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+node_modules/
+build/
+dist/
+.DS_Store
